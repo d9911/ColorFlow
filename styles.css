@@ -232,7 +232,8 @@ body.dark #selected-color:hover {
 }
 @media (max-width: 550px) {
 	html {
-		font-size: 10px; /* Базовое уменьшение для всех элементов */
+
+     /* Базовое уменьшение для всех элементов */
 	}
 
 	h1 {

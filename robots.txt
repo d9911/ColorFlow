@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://color-flow.d9911.org/sitemap.xml

@@ -1,19 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>ColorFlow</title>
+		<title>ColorFlow — конвертер HEX, RGB, HSL и CMYK</title>
 		<link rel="stylesheet" href="styles.css" />
-		<link rel="icon" href="image/favicon.ico" type="image/x-icon" />
-		<link rel="apple-touch-icon" sizes="180x180" href="image/apple-touch-icon.png" />
-		<link rel="icon" type="image/png" sizes="32x32" href="image/favicon-32x32.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="image/favicon-16x16.png" />
-		<link rel="manifest" href="image/site.webmanifest" />
 		<script defer src="script.js"></script>
 		<script defer src="var.js"></script>
-	</head>
-	<body>
+	  <meta name="description" content="Конвертация цветов между HEX, RGB, HSL и CMYK, интерактивная палитра и локализованный интерфейс." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="canonical" href="https://color-flow.d9911.org/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ColorFlow — конвертер HEX, RGB, HSL и CMYK" />
+  <meta property="og:description" content="Конвертация цветов между HEX, RGB, HSL и CMYK, интерактивная палитра и локализованный интерфейс." />
+  <meta property="og:url" content="https://color-flow.d9911.org/" />
+  <meta property="og:image" content="https://color-flow.d9911.org/image/android-chrome-512x512.png" />
+  <meta property="og:image:alt" content="ColorFlow logo" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ColorFlow — конвертер HEX, RGB, HSL и CMYK" />
+  <meta name="twitter:description" content="Конвертация цветов между HEX, RGB, HSL и CMYK, интерактивная палитра и локализованный интерфейс." />
+  <meta name="twitter:image" content="https://color-flow.d9911.org/image/android-chrome-512x512.png" />
+  <link rel="icon" href="image/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="image/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="image/apple-touch-icon.png" />
+  <link rel="manifest" href="image/site.webmanifest" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "ColorFlow",
+      "url": "https://color-flow.d9911.org/",
+      "description": "Конвертация цветов между HEX, RGB, HSL и CMYK, интерактивная палитра и локализованный интерфейс.",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "inLanguage": [
+        "ru",
+        "en"
+      ],
+      "isAccessibleForFree": true
+    }
+  </script>
+</head>
+	<body class="dark">
+		<a class="skip-link" href="#app">Skip to color converter</a>
 		<main class="app" id="app">
 			<!-- Header -->
 			<header class="header">
@@ -66,6 +98,7 @@
 				<div
 					id="selected-color"
 					style="background-color: #ffffff"
+					role="img"
 					aria-label="Selected color preview"
 				></div>
 			</section>
@@ -182,7 +215,7 @@
 					</li>
 				</ul>
 			</section>
-			<div id="notification" class="notification hidden">
+			<div id="notification" class="notification hidden" role="status" aria-live="polite">
 				<span class="notification-text"></span>
 			</div>
 		</main>

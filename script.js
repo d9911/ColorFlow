@@ -3,6 +3,8 @@
 // DOM Elements
 const app = document.getElementById('app');
 const themeToggle = document.getElementById('theme-toggle');
+const themeToggleIcon = document.getElementById('theme-toggle-icon');
+const themeToggleText = document.getElementById('theme-toggle-text');
 const languageSwitcher = document.getElementById('language-switcher');
 const colorInput = document.getElementById('color-input');
 const palette = document.getElementById('palette');
@@ -23,6 +25,12 @@ let isFirstInteraction = true;
 const translations = {
 	en: {
 		title: 'ColorFlow',
+		tagline: 'Convert and explore colors',
+		languageLabel: 'Language',
+		themeLight: 'Light',
+		themeDark: 'Dark',
+		themeLightAction: 'Switch to light theme',
+		themeDarkAction: 'Switch to dark theme',
 		placeholder: "Enter color (e.g., #FF0000 or 'red')",
 		alphaLabel: 'Alpha:',
 		copy: 'Copy',
@@ -37,6 +45,12 @@ const translations = {
 	},
 	ru: {
 		title: 'Цветовой поток',
+		tagline: 'Конвертируйте и исследуйте цвета',
+		languageLabel: 'Язык',
+		themeLight: 'Светлая',
+		themeDark: 'Тёмная',
+		themeLightAction: 'Переключить на светлую тему',
+		themeDarkAction: 'Переключить на тёмную тему',
 		placeholder: "Введите цвет (например, #FF0000 или 'красный')",
 		alphaLabel: 'Прозрачность:',
 		copy: 'Копировать',
@@ -51,6 +65,12 @@ const translations = {
 	},
 	es: {
 		title: 'ColorFlow',
+		tagline: 'Convierte y explora colores',
+		languageLabel: 'Idioma',
+		themeLight: 'Claro',
+		themeDark: 'Oscuro',
+		themeLightAction: 'Cambiar al tema claro',
+		themeDarkAction: 'Cambiar al tema oscuro',
 		placeholder: "Introduce un color (por ejemplo, #FF0000 o 'rojo')",
 		alphaLabel: 'Transparencia:',
 		copy: 'Copiar',
@@ -469,6 +489,100 @@ function updateText(lang) {
 			elem.placeholder = translations[lang][key];
 		}
 	});
+
+	updateThemeToggle(document.body.classList.contains('dark') ? 'dark' : 'light', lang);
+	updateLanguageMenu(lang);
+}
+
+function updateLanguageMenu(lang) {
+	const menuButton = document.getElementById('language-menu-button');
+	const selectedOption = document.querySelector(`.language-menu__option[data-language="${lang}"]`);
+	if (!menuButton || !selectedOption) return;
+	const name = selectedOption.querySelector('span:nth-child(2)')?.textContent?.trim() || lang;
+	menuButton.querySelector('.language-menu__flag').textContent = selectedOption.dataset.flag || '';
+	menuButton.querySelector('.language-menu__label').textContent = name;
+	menuButton.setAttribute('aria-label', `${translations[lang].languageLabel}: ${name}`);
+	document.querySelectorAll('.language-menu__option').forEach(option => {
+		option.setAttribute('aria-checked', String(option === selectedOption));
+	});
+}
+
+function setupLanguageMenu() {
+	const controls = document.querySelector('.language-menu');
+	const menuButton = document.getElementById('language-menu-button');
+	const menuPanel = document.getElementById('language-menu-list');
+	const menuOptions = [...document.querySelectorAll('.language-menu__option')];
+	if (!controls || !menuButton || !menuPanel || menuOptions.length === 0) return;
+
+	const closeMenu = (restoreFocus = false) => {
+		menuButton.setAttribute('aria-expanded', 'false');
+		menuPanel.hidden = true;
+		if (restoreFocus) menuButton.focus();
+	};
+	const openMenu = (last = false) => {
+		menuButton.setAttribute('aria-expanded', 'true');
+		menuPanel.hidden = false;
+		const selected = menuOptions.find(option => option.getAttribute('aria-checked') === 'true') || menuOptions[0];
+		(last ? menuOptions.at(-1) : selected).focus();
+	};
+
+	menuButton.addEventListener('click', () => {
+		menuButton.getAttribute('aria-expanded') === 'true' ? closeMenu() : openMenu();
+	});
+	menuButton.addEventListener('keydown', event => {
+		if (!['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
+		event.preventDefault();
+		openMenu(event.key === 'ArrowUp');
+	});
+	menuOptions.forEach(option => {
+		option.addEventListener('click', () => {
+			languageSwitcher.value = option.dataset.language;
+			languageSwitcher.dispatchEvent(new Event('change', { bubbles: true }));
+			closeMenu(true);
+		});
+	});
+	menuPanel.addEventListener('keydown', event => {
+		const currentIndex = menuOptions.indexOf(document.activeElement);
+		if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+			event.preventDefault();
+			const targets = {
+				ArrowDown: (currentIndex + 1) % menuOptions.length,
+				ArrowUp: (currentIndex - 1 + menuOptions.length) % menuOptions.length,
+				Home: 0,
+				End: menuOptions.length - 1,
+			};
+			menuOptions[targets[event.key]].focus();
+		}
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeMenu(true);
+		}
+		if (event.key === 'Tab') closeMenu();
+	});
+	document.addEventListener('pointerdown', event => {
+		if (!controls.contains(event.target)) closeMenu();
+	});
+}
+
+function updateThemeToggle(theme, lang = languageSwitcher.value || 'en') {
+	const targetTheme = theme === 'dark' ? 'light' : 'dark';
+	const translationKey = targetTheme === 'light' ? 'themeLight' : 'themeDark';
+	const actionKey = `${translationKey}Action`;
+	const label = translations[lang]?.[translationKey] || translations.en[translationKey];
+	const actionLabel = translations[lang]?.[actionKey] || translations.en[actionKey];
+
+	themeToggleIcon.textContent = targetTheme === 'light' ? '☀️' : '🌙';
+	themeToggleText.textContent = label;
+	themeToggle.setAttribute('aria-label', actionLabel);
+	themeToggle.title = actionLabel;
+}
+
+function applyTheme(theme) {
+	const isDark = theme === 'dark';
+	document.body.classList.toggle('dark', isDark);
+	document.documentElement.dataset.theme = theme;
+	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#080d15' : '#eaf3fb');
+	updateThemeToggle(theme);
 }
 
 // Copy to clipboard
@@ -610,9 +724,9 @@ palette.addEventListener('keydown', (e) => {
 
 // Theme toggle
 themeToggle.addEventListener('click', () => {
-	document.body.classList.toggle('dark');
-	themeToggle.textContent = document.body.classList.contains('dark') ? '🌙' : '☀️';
-	localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+	const nextTheme = document.body.classList.contains('dark') ? 'light' : 'dark';
+	applyTheme(nextTheme);
+	localStorage.setItem('theme', nextTheme);
 });
 
 // Language switcher
@@ -705,19 +819,14 @@ document.querySelectorAll('.copy-btn').forEach((btn) => {
 document.addEventListener('DOMContentLoaded', () => {
 	// Theme
 	const savedTheme = localStorage.getItem('theme');
-	if (savedTheme !== 'light') {
-		document.body.classList.add('dark');
-		themeToggle.textContent = '🌙';
-	} else {
-		document.body.classList.remove('dark');
-		themeToggle.textContent = '☀️';
-	}
+	applyTheme(savedTheme === 'light' ? 'light' : 'dark');
 
 	// Language
 	const savedLanguage = localStorage.getItem('language') || 'en';
 	languageSwitcher.value = savedLanguage;
 	document.documentElement.lang = savedLanguage;
 	updateText(savedLanguage);
+	setupLanguageMenu();
 
 	// Initialize palette
 	initPalette();

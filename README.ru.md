@@ -1,12 +1,19 @@
-[English](README.md) | [Español](README.es.md) | Русский
-
 # ColorFlow
+
+<img src="image/android-chrome-192x192.png" alt="ColorFlow icon" width="96">
+
+[English](README.md) · [Русский](README.ru.md) · [Español](README.es.md)
+
+![JavaScript vanilla](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
+![Picker Canvas API](https://img.shields.io/badge/Picker-Canvas%20API-4472C4)
+![Copy Clipboard API](https://img.shields.io/badge/Copy-Clipboard%20API-555555)
+[![Check](https://github.com/d9911/ColorFlow/actions/workflows/check.yml/badge.svg)](https://github.com/d9911/ColorFlow/actions/workflows/check.yml)
 
 Браузерный конвертер и инструмент для работы с цветами: HEX, RGB, HSL, CMYK, имена CSS-цветов и альфа-значения.
 
-## Веб-адрес
+**Онлайн:** [colorflow.d9911.org](https://colorflow.d9911.org/)
 
-[color-flow.d9911.org](https://color-flow.d9911.org/)
+![Интерфейс ColorFlow](docs/screenshot.png)
 
 ## Возможности
 
@@ -14,12 +21,6 @@
 - Принимает имена CSS-цветов и содержит палитру Canvas и ползунок альфа-канала.
 - Показывает точное и ближайшее название цвета и копирует отображаемые значения в буфер обмена.
 - Поддерживает светлую и тёмную темы, а также английский, испанский и русский интерфейс.
-
-## Использование
-
-1. Введите значение цвета или выберите цвет на палитре.
-2. При необходимости настройте прозрачность.
-3. Скопируйте сконвертированное значение или измените поле вывода и выберите **Обновить**.
 
 ## Локальный запуск
 
@@ -45,10 +46,12 @@ image/           иконки и манифест веб-приложения
 
 HTML, CSS, JavaScript, Canvas API, Clipboard API и Web Storage API.
 
-## Лицензия
-
-Условия распространения приведены в [LICENSE](LICENSE).
-
 ## Автор
 
 Denis Gutsuliak ([d9911.org](https://d9911.org/)).
+
+## Лицензия
+
+Полные условия — в файле [LICENSE](LICENSE).
+
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)

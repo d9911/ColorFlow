@@ -501,7 +501,7 @@ function updateLanguageMenu(lang) {
 	const name = selectedOption.querySelector('span:nth-child(2)')?.textContent?.trim() || lang;
 	menuButton.querySelector('.language-menu__flag').textContent = selectedOption.dataset.flag || '';
 	menuButton.querySelector('.language-menu__label').textContent = name;
-	menuButton.setAttribute('aria-label', `${translations[lang].languageLabel}: ${name}`);
+	menuButton.querySelector('.language-menu__sr')?.replaceChildren(`${translations[lang].languageLabel}: `);
 	document.querySelectorAll('.language-menu__option').forEach(option => {
 		option.setAttribute('aria-checked', String(option === selectedOption));
 	});
@@ -596,21 +596,37 @@ function copyToClipboard(id) {
 }
 
 // Initialize color palette on canvas
-function initPalette() {
-	const ctx = palette.getContext('2d');
-	palette.width = palette.clientWidth;
-	palette.height = palette.clientHeight;
+// The gradient is computed once into ImageData and reused; per-pixel fillRect took hundreds of ms.
+let paletteGradient = null;
 
-	// Draw HSL gradient (Hue on X, Saturation on Y)
-	for (let x = 0; x < palette.width; x++) {
-		for (let y = 0; y < palette.height; y++) {
-			const h = (x / palette.width) * 360;
-			const s = (1 - y / palette.height) * 100;
-			const l = 50; // Fixed lightness for better visibility
-			ctx.fillStyle = `hsl(${h}, ${s}%, ${l}%)`;
-			ctx.fillRect(x, y, 1, 1);
+function renderPaletteGradient(width, height) {
+	const image = new ImageData(width, height);
+	const data = image.data;
+	const l = 0.5; // Fixed lightness for better visibility
+	for (let x = 0; x < width; x++) {
+		const h = (x / width) * 360;
+		for (let y = 0; y < height; y++) {
+			const s = 1 - y / height;
+			// HSL to RGB, same formula as CSS hsl()
+			const a = s * Math.min(l, 1 - l);
+			const f = n => {
+				const k = (n + h / 30) % 12;
+				return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+			};
+			const i = (y * width + x) * 4;
+			data[i] = Math.round(f(0) * 255);
+			data[i + 1] = Math.round(f(8) * 255);
+			data[i + 2] = Math.round(f(4) * 255);
+			data[i + 3] = 255;
 		}
 	}
+	return image;
+}
+
+function initPalette() {
+	palette.width = palette.clientWidth;
+	palette.height = palette.clientHeight;
+	paletteGradient = null;
 
 	// Всегда рисуем курсор при инициализации
 	drawCursor();
@@ -621,16 +637,12 @@ function drawCursor() {
 	const x = (currentHsl.h / 360) * palette.width;
 	const y = (1 - currentHsl.s / 100) * palette.height;
 
-	// Redraw the entire gradient to clear previous cursor
-	for (let px = 0; px < palette.width; px++) {
-		for (let py = 0; py < palette.height; py++) {
-			const h = (px / palette.width) * 360;
-			const s = (1 - py / palette.height) * 100;
-			const l = 50;
-			ctx.fillStyle = `hsl(${h}, ${s}%, ${l}%)`;
-			ctx.fillRect(px, py, 1, 1);
-		}
+	// Restore the cached gradient to clear the previous cursor
+	if (!palette.width || !palette.height) return;
+	if (!paletteGradient || paletteGradient.width !== palette.width || paletteGradient.height !== palette.height) {
+		paletteGradient = renderPaletteGradient(palette.width, palette.height);
 	}
+	ctx.putImageData(paletteGradient, 0, 0);
 
 	// Увеличиваем масштаб прицела в 2 раза
 	const scale = 2;
